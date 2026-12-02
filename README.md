@@ -22,6 +22,7 @@ This repository provides custom Spack packages, in the `slurm_factory` namespace
 - **slurm**: Enhanced Slurm workload manager with a fixed production feature set and relocatable RPATHs
 - **curl**: Command-line tool for transferring data with URLs, with the LDAP support Slurm's InfluxDB plugin needs
 - **freeipmi**: IPMI library for hardware management
+- **llhttp**: HTTP parser that Slurm 26.11 and later prefer over http-parser
 - **openssl**: OpenSSL cryptographic library
 - **s2n-tls**: AWS's TLS library, for Slurm's `tls/s2n` plugin
 - **pyxis**: NVIDIA's SPANK plugin for running Enroot containers through `srun`
@@ -45,7 +46,7 @@ spack:
       branch: main
 
   specs:
-  - slurm_factory.slurm@26-05-5-1 sysconfdir=/etc/slurm
+  - slurm_factory.slurm@26-05-6-1 sysconfdir=/etc/slurm
 ```
 
 #### Option 2: Using spack repo add
@@ -97,7 +98,7 @@ spack:
       branch: main
 
   specs:
-  - slurm_factory.slurm@26-05-5-1 sysconfdir=/etc/slurm
+  - slurm_factory.slurm@26-05-6-1 sysconfdir=/etc/slurm
 
   concretizer:
     unify: true
@@ -113,7 +114,7 @@ spack:
       branch: main
 
   specs:
-  - slurm_factory.slurm@26-05-5-1 +nvml sysconfdir=/etc/slurm
+  - slurm_factory.slurm@26-05-6-1 +nvml sysconfdir=/etc/slurm
 
   concretizer:
     unify: true
@@ -153,6 +154,7 @@ for details.
             ├── slurm/          # Slurm workload manager
             ├── curl/           # URL transfer tool
             ├── freeipmi/       # IPMI hardware management
+            ├── llhttp/         # llhttp HTTP parser (Slurm 26.11+)
             ├── openssl/        # OpenSSL cryptographic library
             ├── s2n_tls/        # s2n-tls TLS library
             ├── pyxis/          # Pyxis SPANK plugin
@@ -165,9 +167,11 @@ for details.
 
 Enhanced Slurm workload manager with a fixed production feature set and relocatable RPATHs.
 
-**Available versions** (SchedMD tag style; `26-05-5-1` builds `slurm-26.05.5.tar.bz2`):
+**Available versions** (SchedMD tag style; `26-11-0-1` builds `slurm-26.11.0.tar.bz2`):
 
-- `26-05-5-1`: Slurm 26.05.5 (latest)
+- `26-11-0-1`: Slurm 26.11.0 (latest)
+- `26-05-6-1`: Slurm 26.05.6
+- `26-05-5-1`: Slurm 26.05.5
 - `26-05-4-1`: Slurm 26.05.4
 - `26-05-0-1`: Slurm 26.05.0
 
@@ -187,6 +191,10 @@ Enhanced Slurm workload manager with a fixed production feature set and relocata
 ### freeipmi
 
 IPMI library for out-of-band hardware management.
+
+### llhttp
+
+HTTP parser for slurmrestd. Slurm 26.11 and later prefer it over http-parser.
 
 ### openssl
 

@@ -35,7 +35,7 @@ spack install slurm_factory.pyxis@0.24.0
 To build it against a specific Slurm:
 
 ```bash
-spack install slurm_factory.pyxis@0.24.0 ^slurm_factory.slurm@26-05-5-1
+spack install slurm_factory.pyxis@0.24.0 ^slurm_factory.slurm@26-05-6-1
 ```
 
 ## Usage with Slurm

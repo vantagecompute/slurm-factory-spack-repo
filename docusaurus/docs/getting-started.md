@@ -96,7 +96,7 @@ You can also install by spec. The published builds are `+nvml +rsmi sysconfdir=/
 
 ```bash
 spack install --cache-only \
-  slurm_factory.slurm@26-05-5-1 +nvml +rsmi sysconfdir=/etc/slurm %gcc@13.3.0
+  slurm_factory.slurm@26-05-6-1 +nvml +rsmi sysconfdir=/etc/slurm %gcc@13.3.0
 ```
 
 ### Step 5: Verify Installation
@@ -152,7 +152,7 @@ RUN spack buildcache keys --install --trust
 
 # Install Slurm
 RUN spack install --cache-only \
-    slurm_factory.slurm@26-05-5-1 +nvml +rsmi sysconfdir=/etc/slurm %gcc@13.3.0
+    slurm_factory.slurm@26-05-6-1 +nvml +rsmi sysconfdir=/etc/slurm %gcc@13.3.0
 
 # Verify installation
 RUN spack find slurm && \
@@ -167,7 +167,7 @@ If you prefer to build from source or need a custom configuration:
 
 ```bash
 # Install with specific variants
-spack install slurm_factory.slurm@26-05-5-1 +nvml sysconfdir=/etc/slurm
+spack install slurm_factory.slurm@26-05-6-1 +nvml sysconfdir=/etc/slurm
 ```
 
 PMIx, hwloc, slurmrestd, FreeIPMI and the other integrations are always built in; only `sysconfdir`, `gtk`, `nvml` and `rsmi` are variants. They are documented in the [Slurm package documentation](./packages/slurm.md).
@@ -189,7 +189,7 @@ spack:
       signed: true
 
   specs:
-    - slurm_factory.slurm@26-05-5-1 +nvml +rsmi sysconfdir=/etc/slurm %gcc@13.3.0
+    - slurm_factory.slurm@26-05-6-1 +nvml +rsmi sysconfdir=/etc/slurm %gcc@13.3.0
 
   concretizer:
     unify: true
