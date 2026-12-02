@@ -38,10 +38,12 @@ class Slurm(AutotoolsPackage):
     """
 
     homepage = "https://slurm.schedmd.com"
-    url = "https://download.schedmd.com/slurm/slurm-26.05.5.tar.bz2"
+    url = "https://download.schedmd.com/slurm/slurm-26.11.0.tar.bz2"
 
     license("GPL-2.0-or-later")
 
+    version("26-11-0-1", sha256="24673268f18ef653a2869d491bbb25c7d883c7ea796933706e745aa883aab033")
+    version("26-05-6-1", sha256="386a0d624fa7c730cf4dfa9171bf6dc66b6816b5683242c5271879999a54a9a7")
     version("26-05-5-1", sha256="4680cafc82b0689865c885eb703441e7ebf764896c40fd03a50f2fcb60664f68")
     version("26-05-4-1", sha256="035f4b193d4de979ba5381beca206a50b6b886b2793b06f68a1ce7e67022b06a")
     version("26-05-0-1", sha256="767f0f7f9bc0fb61bb3f67e27882ec190d1ba5a9b2814b7177388e5793c0dae6")
@@ -77,6 +79,9 @@ class Slurm(AutotoolsPackage):
     depends_on("librdkafka", type="link")
     # http-parser needed for slurmrestd and influxdb plugin - static library
     depends_on("http-parser", type="link")
+    # Slurm 26.11 prefers llhttp (9 or newer) and only falls back to the
+    # unmaintained http-parser when the llhttp plugin is missing
+    depends_on("llhttp@9:", type="link", when="@26.11:")
     depends_on("libyaml", type="link")
 
     # Build+Link dependencies (linked but not needed as separate runtime packages)
@@ -284,6 +289,8 @@ Cflags: -I${{includedir}}
             args.append("--with-libhttp-parser={0}".format(spec["http-parser"].prefix))
         else:
             args.append("--with-http-parser={0}".format(spec["http-parser"].prefix))
+        if spec.satisfies("@26.11:"):
+            args.append("--with-llhttp-parser={0}".format(spec["llhttp"].prefix))
 
         # HDF5 support
         args.append("--with-hdf5={0}".format(spec["hdf5"].prefix.bin.h5cc))
@@ -576,7 +583,19 @@ Cflags: -I${{includedir}}
         env.prepend_path("LD_LIBRARY_PATH", os.path.join(self.prefix.lib, "slurm"))
 
         # Add runtime dependency library paths
-        for dep_name in ["curl", "libssh2", "openssl", "libjwt", "munge", "json-c", "lz4", "glib", "s2n-tls"]:
+        runtime_deps = [
+            "curl",
+            "libssh2",
+            "openssl",
+            "libjwt",
+            "munge",
+            "json-c",
+            "lz4",
+            "glib",
+            "s2n-tls",
+            "llhttp",
+        ]
+        for dep_name in runtime_deps:
             if dep_name in spec:
                 dep_spec = spec[dep_name]
                 if hasattr(dep_spec.prefix, "lib"):

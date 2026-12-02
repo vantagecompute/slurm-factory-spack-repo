@@ -67,10 +67,10 @@ Add the repository and test your changes:
 spack repo add $(pwd)/spack_repo/slurm_factory
 
 # Check the package concretizes
-spack spec slurm_factory.slurm@26-05-5-1 +your-new-variant
+spack spec slurm_factory.slurm@26-05-6-1 +your-new-variant
 
 # Test actual build (if needed)
-spack install --test=root slurm_factory.slurm@26-05-5-1 +your-new-variant
+spack install --test=root slurm_factory.slurm@26-05-6-1 +your-new-variant
 ```
 
 ### 4. Update Documentation
@@ -89,9 +89,9 @@ checks every commit in a pull request against `.commitlintrc.yml`:
 
 ```bash
 git add .
-git commit -m "feat(slurm): add slurm 26.05.5
+git commit -m "feat(slurm): add slurm 26.05.6
 
-- Add the 26-05-5-1 version and its sha256
+- Add the 26-05-6-1 version and its sha256
 - Update the version lists in the docs
 "
 ```

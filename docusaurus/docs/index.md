@@ -6,9 +6,9 @@ Welcome to the Slurm Factory Spack Repository, a custom Spack repository providi
 
 This repository provides:
 
-- **Custom Spack Packages**: Slurm, plus the dependencies whose upstream Spack recipes do not build the way Slurm Factory needs (curl, FreeIPMI, OpenSSL, s2n-tls) and the Pyxis SPANK plugin
+- **Custom Spack Packages**: Slurm, plus the dependencies whose upstream Spack recipes do not build the way Slurm Factory needs (curl, FreeIPMI, OpenSSL, s2n-tls) or that it does not ship yet (llhttp) and the Pyxis SPANK plugin
 - **Pre-built Binaries**: A public, GPG-signed Spack buildcache that Slurm Factory publishes from these recipes
-- **Slurm 26.05**: The current Slurm series, the only one Slurm Factory builds
+- **Slurm 26.11 and 26.05**: The two Slurm series Slurm Factory builds
 - **Relocatable Builds**: RPATHs set up so installs work from Spack views and tarballs
 
 ## Key Features
@@ -54,7 +54,7 @@ For custom configurations:
 
 ```bash
 # After adding the repository (see above)
-spack install slurm_factory.slurm@26-05-5-1 +nvml sysconfdir=/etc/slurm
+spack install slurm_factory.slurm@26-05-6-1 +nvml sysconfdir=/etc/slurm
 ```
 
 ## Available Packages
@@ -65,7 +65,9 @@ Enhanced Slurm workload manager with production optimizations.
 
 **Versions:**
 
-- `26-05-5-1`: Latest (Slurm 26.05.5)
+- `26-11-0-1`: Latest (Slurm 26.11.0)
+- `26-05-6-1`: Slurm 26.05.6
+- `26-05-5-1`: Slurm 26.05.5
 - `26-05-4-1`: Slurm 26.05.4
 - `26-05-0-1`: Slurm 26.05.0
 
@@ -89,6 +91,12 @@ See the [curl Package Documentation](./packages/curl.md) for details.
 IPMI library for out-of-band hardware management.
 
 See the [FreeIPMI Package Documentation](./packages/freeipmi.md) for details.
+
+### llhttp
+
+The HTTP parser Slurm 26.11 and later prefer over http-parser. The Spack package set Slurm Factory pins does not ship it.
+
+See the [llhttp Package Documentation](./packages/llhttp.md) for details.
 
 ### openssl
 
@@ -126,6 +134,7 @@ slurm-factory-spack-repo/
 │           ├── slurm/           # Slurm package
 │           ├── curl/            # curl package
 │           ├── freeipmi/        # FreeIPMI package
+│           ├── llhttp/          # llhttp package
 │           ├── openssl/         # OpenSSL package
 │           ├── s2n_tls/         # s2n-tls package
 │           ├── pyxis/           # Pyxis package
@@ -156,7 +165,7 @@ There is one Spack mirror per OS toolchain, at `<toolchain>/spack`. Each mirror 
 | `rockylinux9` | Rocky Linux 9 | 11.5.0 | `https://slurm-factory-spack-binary-cache.vantagecompute.ai/rockylinux9/spack` |
 | `rockylinux8` | Rocky Linux 8 | 8.5.0 | `https://slurm-factory-spack-binary-cache.vantagecompute.ai/rockylinux8/spack` |
 
-**Slurm series**: 26.05, built as `26-05-5-1`.
+**Slurm series**: 26.11, built as `26-11-0-1`, and 26.05, built as `26-05-6-1`.
 
 :::note
 Slurm Factory publishes the GPU build, so the cached Slurm specs are `+nvml +rsmi sysconfdir=/etc/slurm`. A spec with different variants will not match the cache and is built from source.
@@ -184,19 +193,19 @@ Import and trust the key with `spack buildcache keys --install --trust`. The sig
 ### Basic CPU Cluster
 
 ```bash
-spack install slurm_factory.slurm@26-05-5-1 sysconfdir=/etc/slurm
+spack install slurm_factory.slurm@26-05-6-1 sysconfdir=/etc/slurm
 ```
 
 ### GPU Cluster with NVIDIA Support
 
 ```bash
-spack install slurm_factory.slurm@26-05-5-1 +nvml sysconfdir=/etc/slurm
+spack install slurm_factory.slurm@26-05-6-1 +nvml sysconfdir=/etc/slurm
 ```
 
 ### Full Featured Deployment
 
 ```bash
-spack install slurm_factory.slurm@26-05-5-1 \
+spack install slurm_factory.slurm@26-05-6-1 \
   +nvml +rsmi +gtk sysconfdir=/etc/slurm %gcc@15.2.0
 ```
 

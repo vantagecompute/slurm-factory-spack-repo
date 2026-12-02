@@ -28,7 +28,7 @@ Brief description of the issue
 **Environment**
 - Spack version: 1.0.0
 - OS: Ubuntu 24.04
-- Slurm version: 26-05-5-1
+- Slurm version: 26-05-6-1
 
 **Steps to Reproduce**
 1. spack repo add ...

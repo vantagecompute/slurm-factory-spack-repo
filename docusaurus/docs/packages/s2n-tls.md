@@ -41,7 +41,7 @@ This package ensures `libs2n.so` always resolves to the correct spack-built `lib
 s2n-tls is automatically installed as a dependency of Slurm:
 
 ```bash
-spack install slurm_factory.slurm@26-05-5-1
+spack install slurm_factory.slurm@26-05-6-1
 ```
 
 ### Standalone Installation

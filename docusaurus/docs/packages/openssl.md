@@ -39,7 +39,7 @@ OpenSSL is typically installed automatically as a dependency of Slurm:
 
 ```bash
 # OpenSSL is pulled in automatically
-spack install slurm_factory.slurm@26-05-5-1
+spack install slurm_factory.slurm@26-05-6-1
 ```
 
 ### Standalone Installation

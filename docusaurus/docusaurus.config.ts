@@ -151,7 +151,7 @@ const config: Config = {
             includePatterns: ['docs/packages/*.md'],
             fullContent: true,
             title: 'Slurm Factory Package Documentation',
-            description: 'Guides for the slurm, curl, freeipmi, openssl and s2n-tls packages',
+            description: 'Guides for the slurm, curl, freeipmi, llhttp, openssl and s2n-tls packages',
           },
           {
             filename: 'llms-package-reference.txt',

@@ -32,7 +32,7 @@ The package has no variants. It depends on `libgcrypt` and is configured with `-
 IPMI support is always built into the Slurm package; there is no variant to enable:
 
 ```bash
-spack install slurm_factory.slurm@26-05-5-1
+spack install slurm_factory.slurm@26-05-6-1
 ```
 
 This automatically installs FreeIPMI as a dependency.

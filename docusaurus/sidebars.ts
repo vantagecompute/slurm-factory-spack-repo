@@ -26,6 +26,7 @@ const sidebars: SidebarsConfig = {
         'packages/slurm',
         'packages/curl',
         'packages/freeipmi',
+        'packages/llhttp',
         'packages/openssl',
         'packages/s2n-tls',
         'packages/pyxis',
