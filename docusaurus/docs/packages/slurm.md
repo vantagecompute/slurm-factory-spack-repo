@@ -22,10 +22,6 @@ Versions are named after SchedMD's release tags (`X-Y-Z-1`). The package maps ea
 | Version | Slurm release | Status |
 |---------|---------------|--------|
 | `26-11-0-1` | 26.11.0 | Latest; Slurm Factory's 26.11 build |
-| `26-05-6-1` | 26.05.6 | Slurm Factory's 26.05 build |
-| `26-05-5-1` | 26.05.5 | |
-| `26-05-4-1` | 26.05.4 | |
-| `26-05-0-1` | 26.05.0 | |
 
 :::note
 Only the versions above are defined. The older, CVE-affected releases that upstream Spack's `slurm` package still lists are not carried here.
@@ -64,7 +60,7 @@ These are configured on every build and have no variant:
 Install the latest Slurm with default options:
 
 ```bash
-spack install slurm_factory.slurm@26-05-6-1
+spack install slurm_factory.slurm@26-11-0-1
 ```
 
 ### Production Configuration
@@ -72,7 +68,7 @@ spack install slurm_factory.slurm@26-05-6-1
 Install with the configuration directory most deployments use:
 
 ```bash
-spack install slurm_factory.slurm@26-05-6-1 sysconfdir=/etc/slurm
+spack install slurm_factory.slurm@26-11-0-1 sysconfdir=/etc/slurm
 ```
 
 ### GPU Cluster
@@ -80,25 +76,25 @@ spack install slurm_factory.slurm@26-05-6-1 sysconfdir=/etc/slurm
 For NVIDIA GPU clusters:
 
 ```bash
-spack install slurm_factory.slurm@26-05-6-1 +nvml sysconfdir=/etc/slurm
+spack install slurm_factory.slurm@26-11-0-1 +nvml sysconfdir=/etc/slurm
 ```
 
 For AMD GPU clusters:
 
 ```bash
-spack install slurm_factory.slurm@26-05-6-1 +rsmi sysconfdir=/etc/slurm
+spack install slurm_factory.slurm@26-11-0-1 +rsmi sysconfdir=/etc/slurm
 ```
 
 This is the spec Slurm Factory builds and publishes to the buildcache:
 
 ```bash
-spack install slurm_factory.slurm@26-05-6-1 +nvml +rsmi sysconfdir=/etc/slurm
+spack install slurm_factory.slurm@26-11-0-1 +nvml +rsmi sysconfdir=/etc/slurm
 ```
 
 ### With GUI Tools
 
 ```bash
-spack install slurm_factory.slurm@26-05-6-1 +gtk
+spack install slurm_factory.slurm@26-11-0-1 +gtk
 ```
 
 ## Dependencies
@@ -175,7 +171,7 @@ Fast installation from pre-built binaries. The cached builds are `+nvml +rsmi sy
 
 ```bash
 spack install --cache-only \
-  slurm_factory.slurm@26-05-6-1 +nvml +rsmi sysconfdir=/etc/slurm %gcc@13.3.0
+  slurm_factory.slurm@26-11-0-1 +nvml +rsmi sysconfdir=/etc/slurm %gcc@13.3.0
 ```
 
 See [Getting Started](../getting-started.md) for adding the mirror.
@@ -185,7 +181,7 @@ See [Getting Started](../getting-started.md) for adding the mirror.
 Build with your own variants (this can take several hours with all dependencies):
 
 ```bash
-spack install slurm_factory.slurm@26-05-6-1 +nvml sysconfdir=/etc/slurm
+spack install slurm_factory.slurm@26-11-0-1 +nvml sysconfdir=/etc/slurm
 ```
 
 ## Package Source

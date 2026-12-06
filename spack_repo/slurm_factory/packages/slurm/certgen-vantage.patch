@@ -1,0 +1,76 @@
+--- /dev/null
++++ b/src/plugins/certgen/script/certgen_vantage.c
+@@ -0,0 +1,73 @@
++// SPDX-License-Identifier: GPL-2.0-or-later WITH openssl-exception
++// Slurm uses this self-signed certificate for its authenticated callback channel.
++#include <stdint.h>
++
++#include <openssl/bn.h>
++#include <openssl/evp.h>
++#include <openssl/pem.h>
++#include <openssl/rand.h>
++#include <openssl/x509.h>
++
++#include "slurm/slurm_version.h"
++#include "src/common/xstring.h"
++
++const char plugin_name[] = "Vantage ML-DSA-87 callback credentials";
++const char plugin_type[] = "certgen/vantage";
++const uint32_t plugin_version = SLURM_VERSION_NUMBER;
++
++static EVP_PKEY *generate_key(void)
++{
++    EVP_PKEY *key = NULL;
++    EVP_PKEY_CTX *ctx = EVP_PKEY_CTX_new_id(EVP_PKEY_PQDSA, NULL);
++    if (ctx && EVP_PKEY_keygen_init(ctx) == 1 &&
++        EVP_PKEY_CTX_pqdsa_set_params(ctx, NID_MLDSA87) == 1)
++        EVP_PKEY_keygen(ctx, &key);
++    EVP_PKEY_CTX_free(ctx);
++    return key;
++}
++
++static int configure_certificate(X509 *cert, EVP_PKEY *key)
++{
++    unsigned char random_serial[16];
++    if (RAND_bytes(random_serial, sizeof(random_serial)) != 1)
++        return 0;
++    random_serial[0] |= 1;
++    BIGNUM *serial = BN_bin2bn(random_serial, sizeof(random_serial), NULL);
++    int serial_ok = serial && BN_to_ASN1_INTEGER(serial, X509_get_serialNumber(cert));
++    BN_free(serial);
++    X509_NAME *subject = X509_get_subject_name(cert);
++    return serial_ok && X509_set_version(cert, 2) &&
++           X509_NAME_add_entry_by_txt(subject, "CN", MBSTRING_ASC,
++                                     (const unsigned char *)"Slurm callback", -1, -1, 0) &&
++           X509_set_issuer_name(cert, subject) && X509_set_pubkey(cert, key) &&
++           X509_gmtime_adj(X509_getm_notBefore(cert), -60) &&
++           X509_gmtime_adj(X509_getm_notAfter(cert), 30L * 24 * 3600) &&
++           X509_sign(cert, key, NULL) > 0;
++}
++
++int certgen_p_self_signed(char **cert_pem, char **key_pem)
++{
++    int rc = -1;
++    EVP_PKEY *key = generate_key();
++    X509 *cert = X509_new();
++    BIO *cert_buf = BIO_new(BIO_s_mem());
++    BIO *key_buf = BIO_new(BIO_s_mem());
++    if (key && cert && cert_buf && key_buf && configure_certificate(cert, key) &&
++        PEM_write_bio_X509(cert_buf, cert) &&
++        PEM_write_bio_PrivateKey(key_buf, key, NULL, NULL, 0, NULL, NULL)) {
++        char *cp, *kp;
++        long cn = BIO_get_mem_data(cert_buf, &cp);
++        long kn = BIO_get_mem_data(key_buf, &kp);
++        if (cn > 0 && kn > 0) {
++            *cert_pem = xstrndup(cp, cn);
++            *key_pem = xstrndup(kp, kn);
++            OPENSSL_cleanse(kp, kn);
++            rc = 0;
++        }
++    }
++    BIO_free(cert_buf);
++    BIO_free(key_buf);
++    X509_free(cert);
++    EVP_PKEY_free(key);
++    return rc;
++}

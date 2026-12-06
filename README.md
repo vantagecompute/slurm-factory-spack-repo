@@ -46,7 +46,7 @@ spack:
       branch: main
 
   specs:
-  - slurm_factory.slurm@26-05-6-1 sysconfdir=/etc/slurm
+  - slurm_factory.slurm@26-11-0-1 sysconfdir=/etc/slurm
 ```
 
 #### Option 2: Using spack repo add
@@ -98,7 +98,7 @@ spack:
       branch: main
 
   specs:
-  - slurm_factory.slurm@26-05-6-1 sysconfdir=/etc/slurm
+  - slurm_factory.slurm@26-11-0-1 sysconfdir=/etc/slurm
 
   concretizer:
     unify: true
@@ -114,7 +114,7 @@ spack:
       branch: main
 
   specs:
-  - slurm_factory.slurm@26-05-6-1 +nvml sysconfdir=/etc/slurm
+  - slurm_factory.slurm@26-11-0-1 +nvml sysconfdir=/etc/slurm
 
   concretizer:
     unify: true
@@ -170,10 +170,6 @@ Enhanced Slurm workload manager with a fixed production feature set and relocata
 **Available versions** (SchedMD tag style; `26-11-0-1` builds `slurm-26.11.0.tar.bz2`):
 
 - `26-11-0-1`: Slurm 26.11.0 (latest)
-- `26-05-6-1`: Slurm 26.05.6
-- `26-05-5-1`: Slurm 26.05.5
-- `26-05-4-1`: Slurm 26.05.4
-- `26-05-0-1`: Slurm 26.05.0
 
 **Key features:**
 

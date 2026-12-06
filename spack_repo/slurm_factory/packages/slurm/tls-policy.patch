@@ -1,0 +1,201 @@
+--- a/src/plugins/tls/s2n/tls_s2n.c
++++ b/src/plugins/tls/s2n/tls_s2n.c
+@@ -36,4 +36,5 @@
+ #include <s2n.h>
+ #include <signal.h>
++#include <arpa/inet.h>
+ #include <sys/poll.h>
+ #include <sys/stat.h>
+@@ -61,5 +62,5 @@
+ 
+ /* Set default security policy to FIPS-compliant version */
+-#define DEFAULT_S2N_SECURITY_POLICY "20230317"
++#define DEFAULT_S2N_SECURITY_POLICY "cnsa_2"
+ #define CTIME_STR_LEN 72
+ 
+@@ -126,4 +127,5 @@
+ 	bool shutdown_finished;
+ 	bool using_global_s2n_conf;
++	struct sockaddr_storage peer;
+ 	bool is_client_authenticated;
+ } tls_conn_t;
+@@ -144,5 +146,5 @@
+ 	const int error_type = s2n_error_get_type(s2n_errno);
+ 
+-	xassert(conn->magic == TLS_CONN_MAGIC);
++	xassert(!conn || conn->magic == TLS_CONN_MAGIC);
+ 
+ 	/*
+@@ -154,6 +156,6 @@
+ 	 *	shutdown()
+ 	 */
+-	if ((func_ptr == (void *) s2n_negotiate) ||
+-	    (func_ptr == (void *) s2n_recv)) {
++	if (conn && ((func_ptr == (void *) s2n_negotiate) ||
++	             (func_ptr == (void *) s2n_recv))) {
+ 		timespec_t delay = { 0 };
+ 
+@@ -183,5 +185,5 @@
+ 	}
+ 
+-	if (error_type == S2N_ERR_T_ALERT) {
++	if (conn && error_type == S2N_ERR_T_ALERT) {
+ 		int alert = S2N_ERR_T_OK;
+ 
+@@ -198,5 +200,5 @@
+ 		      s2n_strerror(alert, NULL),
+ 		      s2n_strerror_debug(alert, NULL));
+-	} else if (!conn->maybe) {
++	} else if (!conn || !conn->maybe) {
+ 		xassert(s2n_errno != S2N_ERR_T_OK);
+ 
+@@ -207,5 +209,5 @@
+ 	}
+ 
+-	if (!conn->maybe && (slurm_conf.debug_flags & DEBUG_FLAG_TLS) &&
++	if ((!conn || !conn->maybe) && (slurm_conf.debug_flags & DEBUG_FLAG_TLS) &&
+ 	    s2n_stack_traces_enabled())
+ 		s2n_print_stacktrace(log_fp());
+@@ -330,4 +332,33 @@
+ }
+ 
++/* Slurm supplies a connected socket after resolving the endpoint. Vault
++ * permits only control-plane attested pod and Service IPs in this leaf. */
++static uint8_t _verify_service(const char *san, size_t len, void *data)
++{
++	const struct sockaddr_storage *peer = data;
++	char address[INET6_ADDRSTRLEN];
++	struct in6_addr v6;
++	struct in_addr v4;
++
++	if (!len || len >= sizeof(address) || memchr(san, 0, len))
++		return 0;
++	memcpy(address, san, len);
++	address[len] = 0;
++	if (peer->ss_family == AF_INET) {
++		const struct sockaddr_in *p = (const void *) peer;
++		return inet_pton(AF_INET, address, &v4) == 1 &&
++		       v4.s_addr == p->sin_addr.s_addr;
++	}
++	if (peer->ss_family == AF_INET6) {
++		const struct sockaddr_in6 *p = (const void *) peer;
++		if (IN6_IS_ADDR_V4MAPPED(&p->sin6_addr))
++			return inet_pton(AF_INET, address, &v4) == 1 &&
++			       !memcmp(&v4, &p->sin6_addr.s6_addr[12], sizeof(v4));
++		return inet_pton(AF_INET6, address, &v6) == 1 &&
++		       IN6_ARE_ADDR_EQUAL(&p->sin6_addr, &v6);
++	}
++	return 0;
++}
++
+ static struct s2n_config *_create_config(void)
+ {
+@@ -336,8 +367,7 @@
+ 
+ 	if (xstrstr(slurm_conf.tls_params, "load_system_certificates")) {
+-		if (!(new_conf = s2n_config_new())) {
+-			on_s2n_error(NULL, s2n_config_new);
+-			return NULL;
+-		}
++		error("Slurm TLS requires the cluster CA bundle");
++		errno = EINVAL;
++		return NULL;
+ 	} else {
+ 		if (!(new_conf = s2n_config_new_minimal())) {
+@@ -357,4 +387,11 @@
+ 	if (!security_policy)
+ 		security_policy = xstrdup(DEFAULT_S2N_SECURITY_POLICY);
++	else if (strcmp(security_policy, DEFAULT_S2N_SECURITY_POLICY)) {
++		error("Slurm TLS requires security_policy_version=cnsa_2");
++		xfree(security_policy);
++		(void) s2n_config_free(new_conf);
++		errno = EINVAL;
++		return NULL;
++	}
+ 
+ 	if (s2n_config_set_cipher_preferences(new_conf, security_policy) < 0) {
+@@ -414,5 +451,6 @@
+ 	 * modifiable/executable by everyone.
+ 	 */
+-	if (_check_file_permissions(cert_file, (S_IWOTH | S_IXOTH), true)) {
++	if (_check_file_permissions(cert_file, (S_IWGRP | S_IWOTH | S_IXOTH),
++				    !running_in_slurmrestd())) {
+ 		return SLURM_ERROR;
+ 	}
+@@ -591,5 +629,5 @@
+ }
+ 
+-static int _add_cert_from_file_to_server(void)
++static int _add_cert_from_file_to_server(tls_conn_t *conn)
+ {
+ 	int rc = SLURM_SUCCESS;
+@@ -656,12 +694,4 @@
+ 	if ((rc = _check_file_permissions(cert_file, (S_IWOTH | S_IXOTH),
+ 					  check_owner))) {
+-		/*
+-		 * If no static certificate was found, get a signed one from
+-		 * slurmctld later.
+-		 */
+-		if ((rc == ENOENT) &&
+-		    (running_in_slurmd() || running_in_sackd()))
+-			rc = SLURM_SUCCESS;
+-
+ 		goto cleanup;
+ 	}
+@@ -692,4 +722,12 @@
+ 		      plugin_type, key_file);
+ 		rc = SLURM_ERROR;
++		goto cleanup;
++	}
++
++	if (conn) {
++		rc = _create_cert_and_key(&conn->cert_and_key, cert_buf->head, cert_buf->size,
++					  key_buf->head, key_buf->size);
++		if (!rc)
++			rc = _add_own_cert_to_config(conn->s2n_config, &conn->cert_and_key);
+ 		goto cleanup;
+ 	}
+@@ -904,5 +942,5 @@
+ {
+ 	if (!cert) {
+-		if (_add_cert_from_file_to_server())
++		if (_add_cert_from_file_to_server(NULL))
+ 			return SLURM_ERROR;
+ 		goto cert_loaded;
+@@ -1026,4 +1064,19 @@
+ 
+ 	xassert(conn->magic == TLS_CONN_MAGIC);
++
++	/* File-backed daemons get the current agent generation for each new
++	 * transport. Existing RPCs retain their independent configuration. */
++	if (running_in_slurmctld() || running_in_slurmd() || running_in_slurmdbd() ||
++	    running_in_sackd() || running_in_slurmrestd()) {
++		int rc;
++		if (!(conn->s2n_config = _create_config()) ||
++		    !(cert_file = _get_ca_cert_file_from_conf()))
++			return SLURM_ERROR;
++		rc = _add_ca_cert_to_config(conn->s2n_config, cert_file);
++		xfree(cert_file);
++		if (rc)
++			return rc;
++		return _add_cert_from_file_to_server(conn);
++	}
+ 
+ 	if (!slurm_rwlock_tryrdlock(&s2n_conf_lock)) {
+@@ -1172,4 +1225,16 @@
+ 		on_s2n_error(conn, s2n_connection_set_config);
+ 		goto fail;
++	}
++
++	if ((s2n_conn_mode == S2N_CLIENT) && !tls_conn_args->cert) {
++		int fd = tls_conn_args->peer_fd ? *tls_conn_args->peer_fd : conn->input_fd;
++		socklen_t len = sizeof(conn->peer);
++		if (getpeername(fd, (struct sockaddr *) &conn->peer, &len) ||
++		    s2n_connection_set_verify_host_callback(conn->s2n_conn,
++							    _verify_service, &conn->peer)) {
++			error("Could not bind Slurm TLS to the connected peer");
++			errno = EINVAL;
++			goto fail;
++		}
+ 	}
+ 

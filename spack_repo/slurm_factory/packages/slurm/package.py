@@ -43,10 +43,6 @@ class Slurm(AutotoolsPackage):
     license("GPL-2.0-or-later")
 
     version("26-11-0-1", sha256="24673268f18ef653a2869d491bbb25c7d883c7ea796933706e745aa883aab033")
-    version("26-05-6-1", sha256="386a0d624fa7c730cf4dfa9171bf6dc66b6816b5683242c5271879999a54a9a7")
-    version("26-05-5-1", sha256="4680cafc82b0689865c885eb703441e7ebf764896c40fd03a50f2fcb60664f68")
-    version("26-05-4-1", sha256="035f4b193d4de979ba5381beca206a50b6b886b2793b06f68a1ce7e67022b06a")
-    version("26-05-0-1", sha256="767f0f7f9bc0fb61bb3f67e27882ec190d1ba5a9b2814b7177388e5793c0dae6")
 
     variant(
         "sysconfdir",
@@ -62,7 +58,12 @@ class Slurm(AutotoolsPackage):
 
     # s2n-tls for internal TLS support (tls/s2n plugin)
     # Ref: https://slurm.schedmd.com/tls.html
-    depends_on("s2n-tls", type=("build", "link", "run"))
+    depends_on("slurm_factory.s2n-tls@=1.7.15", type=("build", "link", "run"))
+    depends_on("slurm_factory.aws-lc@=5.15.0", type="build")
+    # Same policy and callback implementation as vantagecompute/slurm-containers at 48993095.
+    patch("slurm-transport.patch")
+    patch("tls-policy.patch")
+    patch("certgen-vantage.patch")
     # patchelf is needed to fix rpaths for tls_s2n.so plugin. Below 0.18:
     # patchelf 0.18.0's --set-rpath left libs2n.so with misaligned load
     # segments that the glibc 2.28 loader on Rocky 8 refuses.
@@ -124,6 +125,23 @@ class Slurm(AutotoolsPackage):
     # AM_CONDITIONAL errors. Instead, we manually build libslurm_curl.so in install phase.
 
     executables = ["^srun$", "^salloc$"]
+
+    @run_after("install")
+    def install_vantage_certgen(self):
+        aws_lc = self.spec["aws-lc"].prefix
+        cc = Executable(self.compiler.cc)
+        cc(
+            "-fPIC",
+            "-shared",
+            "-I" + self.stage.source_path,
+            "-I" + str(aws_lc.include),
+            join_path(self.stage.source_path, "src/plugins/certgen/script/certgen_vantage.c"),
+            join_path(aws_lc.lib, "libcrypto.a"),
+            "-Wl,--exclude-libs,ALL",
+            "-pthread",
+            "-o",
+            join_path(self.prefix.lib, "slurm", "certgen_vantage.so"),
+        )
 
     @classmethod
     def determine_version(cls, exe):

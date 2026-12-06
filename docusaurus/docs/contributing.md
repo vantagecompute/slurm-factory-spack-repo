@@ -67,10 +67,10 @@ Add the repository and test your changes:
 spack repo add $(pwd)/spack_repo/slurm_factory
 
 # Check the package concretizes
-spack spec slurm_factory.slurm@26-05-6-1 +your-new-variant
+spack spec slurm_factory.slurm@26-11-0-1 +your-new-variant
 
 # Test actual build (if needed)
-spack install --test=root slurm_factory.slurm@26-05-6-1 +your-new-variant
+spack install --test=root slurm_factory.slurm@26-11-0-1 +your-new-variant
 ```
 
 ### 4. Update Documentation
