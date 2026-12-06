@@ -54,7 +54,7 @@ For custom configurations:
 
 ```bash
 # After adding the repository (see above)
-spack install slurm_factory.slurm@26-05-6-1 +nvml sysconfdir=/etc/slurm
+spack install slurm_factory.slurm@26-11-0-1 +nvml sysconfdir=/etc/slurm
 ```
 
 ## Available Packages
@@ -66,10 +66,6 @@ Enhanced Slurm workload manager with production optimizations.
 **Versions:**
 
 - `26-11-0-1`: Latest (Slurm 26.11.0)
-- `26-05-6-1`: Slurm 26.05.6
-- `26-05-5-1`: Slurm 26.05.5
-- `26-05-4-1`: Slurm 26.05.4
-- `26-05-0-1`: Slurm 26.05.0
 
 **Variants:**
 
@@ -165,7 +161,7 @@ There is one Spack mirror per OS toolchain, at `<toolchain>/spack`. Each mirror 
 | `rockylinux9` | Rocky Linux 9 | 11.5.0 | `https://slurm-factory-spack-binary-cache.vantagecompute.ai/rockylinux9/spack` |
 | `rockylinux8` | Rocky Linux 8 | 8.5.0 | `https://slurm-factory-spack-binary-cache.vantagecompute.ai/rockylinux8/spack` |
 
-**Slurm series**: 26.11, built as `26-11-0-1`, and 26.05, built as `26-05-6-1`.
+**Slurm series**: 26.11, built as `26-11-0-1`.
 
 :::note
 Slurm Factory publishes the GPU build, so the cached Slurm specs are `+nvml +rsmi sysconfdir=/etc/slurm`. A spec with different variants will not match the cache and is built from source.
@@ -193,19 +189,19 @@ Import and trust the key with `spack buildcache keys --install --trust`. The sig
 ### Basic CPU Cluster
 
 ```bash
-spack install slurm_factory.slurm@26-05-6-1 sysconfdir=/etc/slurm
+spack install slurm_factory.slurm@26-11-0-1 sysconfdir=/etc/slurm
 ```
 
 ### GPU Cluster with NVIDIA Support
 
 ```bash
-spack install slurm_factory.slurm@26-05-6-1 +nvml sysconfdir=/etc/slurm
+spack install slurm_factory.slurm@26-11-0-1 +nvml sysconfdir=/etc/slurm
 ```
 
 ### Full Featured Deployment
 
 ```bash
-spack install slurm_factory.slurm@26-05-6-1 \
+spack install slurm_factory.slurm@26-11-0-1 \
   +nvml +rsmi +gtk sysconfdir=/etc/slurm %gcc@15.2.0
 ```
 

@@ -1,0 +1,32 @@
+--- a/src/interfaces/conn.h
++++ b/src/interfaces/conn.h
+@@ -90,4 +90,6 @@
+ 	 */
+ 	char *cert;
++	/* Connected socket for transports using custom I/O callbacks. */
++	const int *peer_fd;
+ } conn_args_t;
+ 
+--- a/src/conmgr/tls.c
++++ b/src/conmgr/tls.c
+@@ -526,4 +526,5 @@
+ 	conmgr_fd_t *con = conmgr_args.con;
+ 	conn_args_t conn_args = {
++		.peer_fd = &con->input_fd,
+ 		.input_fd = -1,
+ 		.output_fd = -1,
+--- a/src/interfaces/certgen.c
++++ b/src/interfaces/certgen.c
+@@ -76,6 +76,10 @@
+ 		goto done;
+ 
+-	if (!plugin)
+-		plugin = DEFAULT_CERTGEN_TYPE;
++	if (plugin && strcmp(plugin, "certgen/vantage")) {
++		error("Slurm TLS callbacks require CertgenType=certgen/vantage");
++		rc = SLURM_ERROR;
++		goto done;
++	}
++	plugin = "certgen/vantage";
+ 
+ 	g_context = plugin_context_create(plugin_type, plugin, (void **) &ops,
