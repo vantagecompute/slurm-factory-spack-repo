@@ -19,9 +19,13 @@ class AwsLc(CMakePackage):
     """Private static cryptography for Slurm s2n and callback credentials."""
 
     homepage = "https://github.com/aws/aws-lc"
-    extension = "tar.gz"
     url = "https://codeload.github.com/aws/aws-lc/tar.gz/4378134b6206a0a0fa62f31367d0729ca0780e4c"
-    version("5.15.0", sha256="0dc828957382a8a1b3dc3782e7c553e65663a61ef23427298d0bd94a9983f511", url=url)
+    version(
+        "5.15.0",
+        sha256="0dc828957382a8a1b3dc3782e7c553e65663a61ef23427298d0bd94a9983f511",
+        url=url,
+        extension="tar.gz",
+    )
     depends_on("c", type="build")
     depends_on("cxx", type="build")
     depends_on("cmake@3.10:", type="build")

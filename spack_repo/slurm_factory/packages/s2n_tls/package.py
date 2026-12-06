@@ -19,10 +19,14 @@ class S2nTls(CMakePackage):
     """Slurm TLS with its own statically linked AWS-LC."""
 
     homepage = "https://github.com/aws/s2n-tls"
-    extension = "tar.gz"
     url = "https://codeload.github.com/aws/s2n-tls/tar.gz/814e7df1ecdbeb5b0e392747c68936c801447641"
     license("Apache-2.0")
-    version("1.7.15", sha256="ff11abfe149352292930a479f0426ec276e37be6c45cf1be041feef4b83f9d7d", url=url)
+    version(
+        "1.7.15",
+        sha256="ff11abfe149352292930a479f0426ec276e37be6c45cf1be041feef4b83f9d7d",
+        url=url,
+        extension="tar.gz",
+    )
     depends_on("c", type="build")
     depends_on("cmake@3.10:", type="build")
     depends_on("slurm_factory.aws-lc@=5.15.0", type="build")
