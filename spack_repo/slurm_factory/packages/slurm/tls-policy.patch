@@ -166,10 +166,10 @@
  
  	xassert(conn->magic == TLS_CONN_MAGIC);
 +
-+	/* File-backed daemons get the current agent generation for each new
-+	 * transport. Existing RPCs retain their independent configuration. */
-+	if (running_in_slurmctld() || running_in_slurmd() || running_in_slurmdbd() ||
-+	    running_in_sackd() || running_in_slurmrestd()) {
++	/* File-backed daemons get the current agent generation per transport; a configless fetch child
++	 * (no TLSParameters) keeps the --ca-cert-file CA already in client_config. */
++	if (!getenv("SLURM_CONFIG_FETCH") && (running_in_slurmctld() || running_in_slurmd() ||
++	    running_in_slurmdbd() || running_in_sackd() || running_in_slurmrestd())) {
 +		int rc;
 +		if (!(conn->s2n_config = _create_config()) ||
 +		    !(cert_file = _get_ca_cert_file_from_conf()))
