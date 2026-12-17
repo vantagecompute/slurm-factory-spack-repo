@@ -6851,16 +6851,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"docusaurus-plugin-llms@npm:^0.6.1":
-  version: 0.6.1
-  resolution: "docusaurus-plugin-llms@npm:0.6.1"
+"docusaurus-plugin-llms@npm:^0.7.0":
+  version: 0.7.0
+  resolution: "docusaurus-plugin-llms@npm:0.7.0"
   dependencies:
     gray-matter: "npm:4.0.3"
-    minimatch: "npm:9.0.3"
-    yaml: "npm:2.8.1"
+    minimatch: "npm:^11.0.12"
+    yaml: "npm:^2.9.1"
   peerDependencies:
     "@docusaurus/core": ^3.0.0
-  checksum: 10c0/b3137141342b73ff3cf410ab22a86edbd3a959f1a2c1b20578ed552056306e50b0c659b7264b70541db8f7fab42c423caf47de0eb259a982ce41be5d0873daf5
+  checksum: 10c0/384665277b0239f4fc8300021fa753a26374af4d5ed902db041dcf0fef7a439034888403228d61cc66d98c7829906aa1711694d688622324080cc90dd442059b
   languageName: node
   linkType: hard
 
@@ -12728,7 +12728,7 @@ __metadata:
     "@vantagecompute/docusaurus-plugin-pydoc": "npm:^0.1.3"
     "@vantagecompute/docusaurus-theme": "npm:^0.5.11"
     clsx: "npm:^2.1.1"
-    docusaurus-plugin-llms: "npm:^0.6.1"
+    docusaurus-plugin-llms: "npm:^0.7.0"
     prism-react-renderer: "npm:^2.4.1"
     react: "npm:^19.3.1"
     react-dom: "npm:^19.3.1"
