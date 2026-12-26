@@ -38,11 +38,11 @@ class Slurm(AutotoolsPackage):
     """
 
     homepage = "https://slurm.schedmd.com"
-    url = "https://download.schedmd.com/slurm/slurm-26.11.0.tar.bz2"
+    url = "https://download.schedmd.com/slurm/slurm-26.11.1.tar.bz2"
 
     license("GPL-2.0-or-later")
 
-    version("26-11-0-1", sha256="24673268f18ef653a2869d491bbb25c7d883c7ea796933706e745aa883aab033")
+    version("26-11-1-1", sha256="1f08e84898d7dc37885f029571a7ff0e576e7724dee2d8ca2a41c9dc3ed597b4")
 
     variant(
         "sysconfdir",
@@ -58,8 +58,8 @@ class Slurm(AutotoolsPackage):
 
     # s2n-tls for internal TLS support (tls/s2n plugin)
     # Ref: https://slurm.schedmd.com/tls.html
-    depends_on("slurm_factory.s2n-tls@=1.7.15", type=("build", "link", "run"))
-    depends_on("slurm_factory.aws-lc@=5.15.0", type="build")
+    depends_on("slurm_factory.s2n-tls@=1.7.17", type=("build", "link", "run"))
+    depends_on("slurm_factory.aws-lc@=5.19.0", type="build")
     # Same policy and callback implementation as vantagecompute/slurm-containers at 48993095.
     patch("slurm-transport.patch")
     patch("tls-policy.patch")

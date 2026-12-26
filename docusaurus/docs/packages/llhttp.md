@@ -32,7 +32,7 @@ At least one of the two must be enabled. The build needs CMake 3.25 or newer.
 Slurm 26.11 and later depend on llhttp; there is no variant to enable:
 
 ```bash
-spack install slurm_factory.slurm@26-11-0-1
+spack install slurm_factory.slurm@26-11-1-1
 ```
 
 The Slurm package passes `--with-llhttp-parser` to configure for these versions. It still passes `--with-libhttp-parser`, so both plugins are built and the http-parser one remains as a fallback. Slurm 26.05 does not depend on llhttp and keeps using http-parser.
